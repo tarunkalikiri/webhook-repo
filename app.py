@@ -1,19 +1,23 @@
+import os
 from flask import Flask, request, jsonify, render_template
 from pymongo import MongoClient
-from datetime import datetime
 from dateutil import parser
 
 app = Flask(__name__)
 
-# MongoDB connection
+# 🔹 MongoDB Atlas Connection
 client = MongoClient("mongodb+srv://admin:admin123@cluster0.yq6af9t.mongodb.net/?appName=Cluster0")
 db = client["github"]
 collection = db["events"]
 
+
+# 🔹 Home Page
 @app.route("/")
 def index():
     return render_template("index.html")
 
+
+# 🔹 Webhook Endpoint
 @app.route("/webhook", methods=["POST"])
 def webhook():
     data = request.json
@@ -30,7 +34,8 @@ def webhook():
 
     elif event == "pull_request":
         pr = data["pull_request"]
-        
+
+        # Merge Detection
         if data["action"] == "closed" and pr["merged"]:
             doc = {
                 "action": "merge",
@@ -50,9 +55,10 @@ def webhook():
 
         collection.insert_one(doc)
 
-    return jsonify({"status": "ok"}), 200
+    return jsonify({"status": "success"}), 200
 
 
+# 🔹 API for UI polling
 @app.route("/events", methods=["GET"])
 def get_events():
     events = list(collection.find().sort("timestamp", -1).limit(20))
@@ -64,5 +70,6 @@ def get_events():
     return jsonify(events)
 
 
+# 🔹 Render Deployment Config
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
