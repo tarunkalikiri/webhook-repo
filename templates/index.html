@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub Activity</title>
+    <style>
+        body { font-family: Arial; padding: 40px; }
+        h2 { margin-bottom: 20px; }
+        p { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<h2>Latest Repository Activity</h2>
+<div id="events"></div>
+
+<script>
+async function fetchEvents() {
+    const res = await fetch("/events");
+    const data = await res.json();
+
+    let html = "";
+
+    data.forEach(e => {
+        if (e.action === "push") {
+            html += `<p>${e.author} pushed to ${e.to_branch} on ${e.timestamp}</p>`;
+        }
+        else if (e.action === "pull_request") {
+            html += `<p>${e.author} submitted a pull request from ${e.from_branch} to ${e.to_branch} on ${e.timestamp}</p>`;
+        }
+        else if (e.action === "merge") {
+            html += `<p>${e.author} merged branch ${e.from_branch} to ${e.to_branch} on ${e.timestamp}</p>`;
+        }
+    });
+
+    document.getElementById("events").innerHTML = html;
+}
+
+fetchEvents();
+setInterval(fetchEvents, 15000);
+</script>
+
+</body>
+</html>
