@@ -6,7 +6,7 @@ from dateutil import parser
 app = Flask(__name__)
 
 # 🔹 MongoDB Atlas Connection
-client = MongoClient("mongodb+srv://admin:admin123@cluster0.yq6af9t.mongodb.net/?appName=Cluster0")
+client = MongoClient(os.environ.get("MONGO_URI"))
 db = client["github"]
 collection = db["events"]
 
